@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -36,7 +35,7 @@ const Layout: React.FC = () => {
             <Sidebar activeView={activeView} setActiveView={setActiveView} isOpen={sidebarOpen} />
             <div className="flex-1 flex flex-col overflow-hidden">
                 <Header toggleSidebar={toggleSidebar} />
-                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-4 sm:p-6 lg:p-8">
+                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-4 sm:p-6 lg:p-8 animate-fade-in">
                     {renderDashboard()}
                 </main>
             </div>

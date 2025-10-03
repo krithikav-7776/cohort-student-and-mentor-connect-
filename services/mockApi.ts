@@ -1,4 +1,4 @@
-import { UserRole, Milestone, TaskType, type User, type Task, type Activity, type Floor, type Attendance } from '../types';
+import { UserRole, Milestone, TaskType, type User, type Task, type Activity, type Floor, type Attendance, type Achievement } from '../types';
 
 let users: User[] = [
     { id: '1', name: 'Alex Johnson', email: 'alex.j@example.com', role: UserRole.Student, floor: 'Floor A', points: 1250, achievements: [{ id: 'a1', name: 'First Quest', description: 'Complete the onboarding process.', milestone: Milestone.Bronze, dateEarned: '2023-10-05' }], avatar: 'https://picsum.photos/seed/alex/100/100' },
@@ -47,6 +47,21 @@ let attendance: Attendance[] = [
     { studentId: '2', date: '2023-11-02', status: { fn: 'Present', an: 'Present' } },
     { studentId: '4', date: '2023-11-01', status: { fn: 'Present', an: 'Not Marked' } },
 ];
+
+const MILESTONE_POINTS: Record<Milestone, number> = {
+    [Milestone.Bronze]: 500,
+    [Milestone.Silver]: 1500,
+    [Milestone.Gold]: 3000,
+    [Milestone.Platinum]: 5000,
+};
+
+const ACHIEVEMENT_DETAILS: Record<Milestone, Omit<Achievement, 'id' | 'dateEarned'>> = {
+    [Milestone.Bronze]: { name: 'Bronze Bloomer', description: 'You\'ve reached the first major milestone!', milestone: Milestone.Bronze },
+    [Milestone.Silver]: { name: 'Silver Sprinter', description: 'Incredible progress! Keep it up.', milestone: Milestone.Silver },
+    [Milestone.Gold]: { name: 'Golden Guru', description: 'You are a shining example of excellence.', milestone: Milestone.Gold },
+    [Milestone.Platinum]: { name: 'Platinum Prodigy', description: 'You have reached the pinnacle of achievement!', milestone: Milestone.Platinum },
+};
+
 
 const simulateDelay = <T,>(data: T): Promise<T> =>
     new Promise(resolve => setTimeout(() => resolve(data), 500));
@@ -183,20 +198,38 @@ export const mockApi = {
         });
     },
 
-    approveTask: (taskId: string): Promise<Task> => {
+    approveTask: (taskId: string): Promise<{ task: Task, newAchievement: Achievement | null }> => {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
                 const taskIndex = tasks.findIndex(t => t.id === taskId);
                 if (taskIndex === -1) return reject(new Error('Task not found'));
                 
                 const task = tasks[taskIndex];
-                if (task.status === 'Approved') return resolve(task);
+                if (task.status === 'Approved') return resolve({ task, newAchievement: null });
                 
                 task.status = 'Approved';
+                let newAchievement: Achievement | null = null;
 
                 const userIndex = users.findIndex(u => u.id === task.assignedTo);
                 if (userIndex > -1) {
-                    users[userIndex].points += task.points;
+                    const user = users[userIndex];
+                    const oldPoints = user.points;
+                    user.points += task.points;
+                    
+                    // Check for new achievement
+                    for (const milestone of Object.values(Milestone).reverse()) {
+                        const hasAchievement = user.achievements.some(a => a.milestone === milestone);
+                        if (!hasAchievement && user.points >= MILESTONE_POINTS[milestone]) {
+                            newAchievement = {
+                                ...ACHIEVEMENT_DETAILS[milestone],
+                                id: `ach-${Date.now()}`,
+                                dateEarned: new Date().toISOString(),
+                            };
+                            user.achievements.push(newAchievement);
+                            break; // Award only one achievement per approval
+                        }
+                    }
+
                     activities.unshift({
                         id: `act${Date.now()}`,
                         userId: task.assignedTo,
@@ -206,7 +239,7 @@ export const mockApi = {
                     });
                 }
                 
-                resolve(task);
+                resolve({ task, newAchievement });
             }, 500);
         });
     }

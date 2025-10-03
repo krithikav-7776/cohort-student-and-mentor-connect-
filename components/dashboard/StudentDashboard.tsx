@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useData } from '../../hooks/useData';
@@ -8,32 +7,29 @@ import Achievements from '../shared/Achievements';
 import Confetti from '../shared/Confetti';
 import TaskItem from './student/TaskItem';
 import MonthlySubmissions from './student/MonthlySubmissions';
+import Spinner from '../ui/Spinner';
 
 const MILESTONE_POINTS = { Bronze: 500, Silver: 1500, Gold: 3000, Platinum: 5000 };
 const milestones = Object.keys(MILESTONE_POINTS) as (keyof typeof MILESTONE_POINTS)[];
 
 const StudentDashboard: React.FC = () => {
     const { user } = useAuth();
-    const { activities, tasks, loading, refreshData } = useData();
+    const { activities, tasks, loading, refreshData, unlockedAchievement } = useData();
     const [showConfetti, setShowConfetti] = useState(false);
 
     const currentUser = useData().users.find(u => u.id === user?.id);
     const userTasks = tasks.filter(task => task.assignedTo === user?.id);
 
     useEffect(() => {
-        // Simple logic to trigger confetti on new achievement
-        if (currentUser?.achievements && currentUser.achievements.length > 0) {
-            const latestAchievementDate = new Date(currentUser.achievements[currentUser.achievements.length - 1].dateEarned).getTime();
-            if (Date.now() - latestAchievementDate < 5000) { // If achievement was earned in last 5 secs
-                 setShowConfetti(true);
-                 const timer = setTimeout(() => setShowConfetti(false), 5000);
-                 return () => clearTimeout(timer);
-            }
+        if (unlockedAchievement) {
+            setShowConfetti(true);
+            const timer = setTimeout(() => setShowConfetti(false), 6000); // Let confetti run a bit longer
+            return () => clearTimeout(timer);
         }
-    }, [currentUser?.achievements]);
+    }, [unlockedAchievement]);
 
     if (loading || !currentUser) {
-        return <div>Loading...</div>;
+        return <div className="flex justify-center items-center h-64"><Spinner /></div>;
     }
 
     const currentPoints = currentUser.points;
@@ -61,9 +57,9 @@ const StudentDashboard: React.FC = () => {
         <div className="space-y-6">
             {showConfetti && <Confetti />}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-primary-500 to-primary-700 text-white flex flex-col justify-center items-center">
-                     <h4 className="text-lg font-semibold text-primary-100">Total Points</h4>
-                     <p className="text-5xl font-bold">{currentPoints.toLocaleString()}</p>
+                <Card className="bg-gradient-to-br from-secondary-500 to-accent-500 text-white flex flex-col justify-center items-center">
+                     <h4 className="text-lg font-semibold text-white/80">Total Points</h4>
+                     <p className="text-5xl font-bold bg-gradient-to-r from-white to-yellow-300 bg-clip-text text-transparent">{currentPoints.toLocaleString()}</p>
                 </Card>
                 <Card borderColor="border-primary-500" className="lg:col-span-3">
                     <h4 className="text-lg font-semibold text-gray-600 dark:text-gray-300">Progress to next milestone</h4>

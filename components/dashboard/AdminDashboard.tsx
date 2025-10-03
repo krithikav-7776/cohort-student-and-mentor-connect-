@@ -1,13 +1,19 @@
-
 import React from 'react';
 import { useData } from '../../hooks/useData';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import Spinner from '../ui/Spinner';
 
 const AdminDashboard: React.FC = () => {
     const { users, tasks, loading } = useData();
 
-    if (loading) return <div>Loading admin data...</div>;
+    if (loading) return <div className="flex justify-center items-center h-64"><Spinner /></div>;
+
+    const GradientText = ({children}: {children: React.ReactNode}) => (
+        <span className="bg-gradient-to-r from-secondary-500 to-accent-500 bg-clip-text text-transparent">
+            {children}
+        </span>
+    );
 
     return (
         <div className="space-y-6">
@@ -15,11 +21,11 @@ const AdminDashboard: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  <Card className="text-center" borderColor="border-secondary-500">
                     <h3 className="text-lg font-semibold text-gray-500 dark:text-gray-400">Total Users</h3>
-                    <p className="text-4xl font-bold">{users.length}</p>
+                    <p className="text-4xl font-bold"><GradientText>{users.length}</GradientText></p>
                 </Card>
                  <Card className="text-center" borderColor="border-accent-500">
                     <h3 className="text-lg font-semibold text-gray-500 dark:text-gray-400">Total Tasks</h3>
-                    <p className="text-4xl font-bold">{tasks.length}</p>
+                    <p className="text-4xl font-bold"><GradientText>{tasks.length}</GradientText></p>
                 </Card>
                  <Card className="text-center" borderColor="border-success-500">
                     <h3 className="text-lg font-semibold text-gray-500 dark:text-gray-400">System Status</h3>

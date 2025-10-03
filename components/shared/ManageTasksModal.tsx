@@ -15,7 +15,7 @@ interface ManageTasksModalProps {
 
 const ManageTasksModal: React.FC<ManageTasksModalProps> = ({ student, onClose, onSuccess }) => {
     const { user: mentor } = useAuth();
-    const { tasks, users } = useData();
+    const { tasks, users, showAchievementToast } = useData();
     const [loading, setLoading] = useState(false);
     const [previewingImage, setPreviewingImage] = useState<string | null>(null);
     
@@ -51,8 +51,11 @@ const ManageTasksModal: React.FC<ManageTasksModalProps> = ({ student, onClose, o
     
     const handleApproveTask = async (taskId: string) => {
         try {
-            await mockApi.approveTask(taskId);
+            const { newAchievement } = await mockApi.approveTask(taskId);
             onSuccess();
+            if (newAchievement) {
+                showAchievementToast(newAchievement);
+            }
         } catch (error) {
             console.error("Failed to approve task", error);
         }

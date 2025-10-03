@@ -1,5 +1,4 @@
-
-import React, 'react';
+import React from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { ICONS } from '../../constants';
@@ -8,9 +7,17 @@ interface HeaderProps {
     toggleSidebar: () => void;
 }
 
+const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+};
+
 const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
     const { user } = useAuth();
     const [theme, toggleTheme] = useDarkMode();
+    const greeting = getGreeting();
 
     return (
         <header className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm sticky top-0 z-30 border-b border-gray-200 dark:border-gray-700">
@@ -26,7 +33,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
                     </div>
                     
                     <div className="hidden md:block">
-                      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome, {user?.name.split(' ')[0]}!</h1>
+                      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{greeting}, {user?.name.split(' ')[0]}!</h1>
                     </div>
 
                     <div className="flex items-center space-x-4">

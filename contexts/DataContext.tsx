@@ -1,6 +1,5 @@
-
-import React, { createContext, useState, useEffect, useMemo } from 'react';
-import { type User, type Task, type Activity, type Floor } from '../types';
+import React, { createContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { type User, type Task, type Activity, type Floor, type Achievement } from '../types';
 import { mockApi } from '../services/mockApi';
 
 interface DataContextType {
@@ -10,6 +9,9 @@ interface DataContextType {
     floors: Floor[];
     loading: boolean;
     refreshData: () => void;
+    unlockedAchievement: Achievement | null;
+    showAchievementToast: (achievement: Achievement) => void;
+    clearUnlockedAchievement: () => void;
 }
 
 export const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -20,8 +22,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [activities, setActivities] = useState<Activity[]>([]);
     const [floors, setFloors] = useState<Floor[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const [unlockedAchievement, setUnlockedAchievement] = useState<Achievement | null>(null);
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         setLoading(true);
         try {
             const [usersData, tasksData, activitiesData, floorsData] = await Promise.all([
@@ -39,10 +42,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchData();
+    }, [fetchData]);
+
+    const showAchievementToast = useCallback((achievement: Achievement) => {
+        setUnlockedAchievement(achievement);
+    }, []);
+    
+    const clearUnlockedAchievement = useCallback(() => {
+        setUnlockedAchievement(null);
     }, []);
     
     const value = useMemo(() => ({
@@ -51,8 +62,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         activities,
         floors,
         loading,
-        refreshData: fetchData
-    }), [users, tasks, activities, floors, loading]);
+        refreshData: fetchData,
+        unlockedAchievement,
+        showAchievementToast,
+        clearUnlockedAchievement
+    }), [users, tasks, activities, floors, loading, fetchData, unlockedAchievement, showAchievementToast, clearUnlockedAchievement]);
 
     return (
         <DataContext.Provider value={value}>

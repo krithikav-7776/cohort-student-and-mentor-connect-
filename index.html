@@ -44,11 +44,91 @@
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
     <style>
+      :root {
+        --cursor-pointer: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.33 13.67a2 2 0 1 1-2.66-2.66l7.33-7.34a2 2 0 1 1 2.66 2.66z"/><path d="m9.33 14.67-6 6"/><path d="M13.33 12.67 11 15"/><path d="m20 16-3 3"/><path d="m17.5 13.5-2 2"/><path d="m15 11-1 1"/></svg>'), auto;
+        --cursor-text: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5v14M3 12h18"/></svg>'), auto;
+      }
       body {
         background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        cursor: default;
+      }
+       button, a, [role="button"], input[type="checkbox"], input[type="radio"], select {
+        cursor: var(--cursor-pointer);
+      }
+      input[type="text"], input[type="email"], input[type="number"], input[type="date"], textarea {
+          cursor: var(--cursor-text);
       }
       .dark body {
          background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+      .login-background {
+        background: linear-gradient(-45deg, #667eea, #764ba2, #f97316, #2563eb);
+        background-size: 400% 400%;
+        animation: gradientBG 25s ease infinite;
+        overflow: hidden;
+        position: relative;
+      }
+      .login-background::before, .login-background::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        animation: float 15s infinite alternate;
+      }
+      .login-background::before {
+        width: 300px;
+        height: 300px;
+        top: 10%;
+        left: -50px;
+      }
+      .login-background::after {
+        width: 200px;
+        height: 200px;
+        bottom: 5%;
+        right: -30px;
+        animation-duration: 20s;
+      }
+      
+      @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      @keyframes float {
+        0% { transform: translateY(0) translateX(0) rotate(0deg); }
+        100% { transform: translateY(40px) translateX(30px) rotate(20deg); }
+      }
+
+      @keyframes fade-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in {
+        animation: fade-in 0.5s ease-out forwards;
+      }
+      
+      @keyframes fade-in-down {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-down {
+        animation: fade-in-down 0.5s ease-out forwards;
+      }
+
+      @keyframes shine {
+        0% { transform: translateX(-100%) skewX(-20deg); }
+        100% { transform: translateX(200%) skewX(-20deg); }
+      }
+      .animate-shine::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+        animation: shine 2s infinite linear;
       }
     </style>
   </body>

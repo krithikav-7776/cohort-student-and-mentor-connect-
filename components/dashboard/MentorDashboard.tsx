@@ -6,6 +6,7 @@ import Button from '../ui/Button';
 import ManageTasksModal from '../shared/ManageTasksModal';
 import MonthlyAttendanceModal from '../shared/MonthlyAttendanceModal';
 import { useAuth } from '../../hooks/useAuth';
+import Spinner from '../ui/Spinner';
 
 const MentorDashboard: React.FC = () => {
     const { user: mentorUser } = useAuth();
@@ -52,7 +53,7 @@ const MentorDashboard: React.FC = () => {
         </div>
     );
 
-    if (loading) return <div>Loading dashboard...</div>;
+    if (loading) return <div className="flex justify-center items-center h-64"><Spinner /></div>;
 
     return (
         <div className="space-y-6">

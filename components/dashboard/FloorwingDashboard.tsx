@@ -1,4 +1,3 @@
-
 import React, { useMemo } from 'react';
 import { useData } from '../../hooks/useData';
 import { useAuth } from '../../hooks/useAuth';
@@ -6,6 +5,7 @@ import { UserRole, type User } from '../../types';
 import Card from '../ui/Card';
 import Leaderboard from '../shared/Leaderboard';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import Spinner from '../ui/Spinner';
 
 const FloorwingDashboard: React.FC = () => {
     const { user: floorwingUser } = useAuth();
@@ -34,7 +34,7 @@ const FloorwingDashboard: React.FC = () => {
         }));
     }, [students]);
 
-    if (loading) return <div>Loading dashboard...</div>;
+    if (loading) return <div className="flex justify-center items-center h-64"><Spinner /></div>;
 
     return (
         <div className="space-y-6">
