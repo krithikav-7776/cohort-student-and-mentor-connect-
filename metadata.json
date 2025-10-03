@@ -1,0 +1,5 @@
+{
+  "name": "MindBloom - Gamified Cohort Learning",
+  "description": "A responsive web application for cohort floors that integrates gamification features. The app supports four distinct login roles (Student, Mentor, Floorwing, Administrator) with different dashboards and permissions to track performance, assign points, and display achievements dynamically.",
+  "requestFramePermissions": []
+}
